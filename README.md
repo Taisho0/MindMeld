@@ -1,5 +1,7 @@
 
 # Welcome to MindMeld app 👋
+
+``` bash
 my-app/
 ├── src/                      # 📦 All core app codebase resides here
 │   ├── app/                  # 📂 EXCLUSIVELY FOR EXPO ROUTER (File-based navigation)
@@ -18,7 +20,7 @@ my-app/
 ├── app.json                  # ⚙️ Critical app configuration (App name, bundle IDs, app icons)
 ├── package.json              # 📦 Scripts (start, android, ios) and package dependencies
 └── tsconfig.json             # 🛠️ TypeScript configurations and absolute path aliases (@/*)
-
+``` 
 
 ## Get started
 
