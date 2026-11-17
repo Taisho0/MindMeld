@@ -43,5 +43,15 @@ Docs: https://docs.expo.dev/eas/index.md
 
 
 ## Cheking Errors 
-- Test-Path "$env:LOCALAPPDATA\Android\Sdk\cmake\3.31.6\bin\cmake.exe"
-- Test-Path "$env:LOCALAPPDATA\Android\Sdk\cmake\3.31.6\bin\ninja.exe"
+- Test-Path "$cmake\bin\cmake.exe"
+- Test-Path "$cmake\bin\ninja.exe"
+
+
+$cmake = "$env:LOCALAPPDATA\Android\Sdk\cmake\3.31.6"
+
+npx expo prebuild --clean
+
+Remove-Item -Recurse -Force android\.cxx, android\build, android\app\build -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force node_modules\react-native-worklets\android\.cxx -ErrorAction SilentlyContinue
+
+npx expo run:android
