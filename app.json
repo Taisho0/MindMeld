@@ -31,7 +31,11 @@
         {
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "resizeMode": "cover",
+          "enableFullScreenImage_legacy": true,
+          "android" : {
+            "resizeMode": "cover"
+          }
         }
       ]
     ],
