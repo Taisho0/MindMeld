@@ -5,6 +5,7 @@ export default function Index() {
     <View style={styles.container}>
       <Text>Edit src/app/index.tsx to edit this screen.</Text>
       <Text>eas build --platform android --profile preview</Text>
+      <Text>sd</Text>
     </View>
   );
 }
