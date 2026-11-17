@@ -1,19 +1,25 @@
-# Welcome to your Expo app 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# Welcome to MindMeld app 👋
+
+
 
 ## Get started
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
+1. Start the app
 
    ```bash
    npx expo start
+   ```
+2. for independent w/ expo
+
+   ```bash
+   npx expo run:android --variant release
+   ```
+
+3. for independent w/o expo
+	
+   ```bash
+   npx react-native run-android --mode=Release
    ```
 
 In the output, you'll find options to open the app in a
@@ -23,34 +29,253 @@ In the output, you'll find options to open the app in a
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
 
 ### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
 - Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
 
-## Learn more
+### Task needs to FINISH:
+- App Icon ✅
+- Home Page
+- Progress Page
+- Course Page
+- Settings Page
+- PDF Import
+- MiniGame
+- Security
 
-To learn more about developing your project with Expo, look at the following resources:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
 
-## Join the community
 
-Join our community of developers creating universal apps.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+
+
+
+
+
+
+
+### GIT RULE BOOK
+
+[ALWAYS PUT TO GIT IGNORE ALL SENSITIVE DATA]
+
+## REPO
+```
+git config --global init.defaultBranch main
+```
+- set  main branch
+
+```
+git remote add origin https://github.com/Taisho0/MindMeld.git
+```
+- connect local repo to the remote repo
+
+## STAGING RESTORE
+```
+git restore --staged <file1> <file2>
+```
+-unstaged files
+
+```
+git restore --staged .
+```
+-unstaged all files
+
+```
+git restore <file1>
+```
+-undo changes on file
+
+```
+git restore <file1>
+```
+-undo changes on file
+
+## COMMIT REDO & RESET
+
+```
+git commit --amend -m "Add contact form"
+```
+- redo commit only to change the comment [Do not use --amend on pushed commits]
+
+```
+git commit --amend --no-edit
+```
+- redo commit if added a file on staged without changing the commit [Do not use --amend on pushed commits]
+
+```
+git reset 5b9d3a7
+```
+- go back to previous commit [not pushed to repo]
+
+```
+git revert --no-edit 5b9d3a7
+```
+- go back to previous commit [pushed to repo]
+
+```
+git cat-file -p HEAD
+```
+- inspect the last commit
+
+```
+git restore --source=HEAD
+```
+- restore to the last commit if there are local changes
+```
+git reflog
+```
+- gets all commited including deleted
+
+```
+git reset --hard <reflog hash>
+```
+- move branch back to that commit
+
+```
+git branch [branch name] [reflog hash]
+```
+- create branch to save that recovered commit
+
+## LOGS
+
+```
+git log --oneline
+```
+- check commit logs of every author
+
+```
+git show 5b9d3a7
+```
+-shows the exact changes on that commit
+
+```
+git log --oneline --graph --all
+```
+- visualize the branches
+
+
+## PUSH
+
+```
+git push -u origin main
+```
+- origin is the name of repo main is the name of branch [-u makes the git to remember the link to simple {git push} next time]
+
+## PULL
+
+```
+git pull --rebase origin main
+```
+- rebase your commits from local on top of the remote repo
+
+## FETCH
+
+```
+git fetch --all
+```
+- download all references and objects from the remote repo without merging
+
+
+## BRANCH
+
+```
+git branch -a
+```
+-shows all of the branches [* shows where you are]
+
+```
+git branch <branch name>
+```
+- creates branch like fix/menu-bar
+
+```
+git switch fix/menu-bar
+```
+- switch to other branch
+
+```
+git switch -c fix/menu-bar
+```
+- create branch and switch to it instantly
+
+```
+git branch -m <old-name> <new-name>
+```
+- rename the branch [just remove the old-name if you are renaming the branch you're on]
+
+```
+git branch -d fix/menu-bar
+```
+- delete branch after merging [use D to force delete if the branch has commits, you cannot delete the branch you're on]
+
+
+## MERGING
+
+```
+git merge fix/menu-bar
+```
+- merge the created branch to main [must be on the main before merging the other branch]
+
+```
+git add index.html
+
+git commit -m "Merge fix/menu-bar, keep the home"
+```
+- add first to tell git the conflict resolved, then merge [don't forget to check git status]
+
+```
+git merge --abort
+```
+- cancel the merging process [before the final commit]
+
+```
+git merge-base main fix/menu-bar
+```
+-checking the common ancestor of both branch
+
+```
+git merge --no-ff fix/menu-bar
+```
+- force merge even even fast-forward possible to stay shows on history
+
+```
+git diff --check
+```
+- check if there is conflict markers left
+
+
+### EAS BUILD
+
+```
+npm install --global eas-cli
+```
+- Install expo application service
+
+```
+eas login
+```
+- log in to the account
+
+```
+eas build:configure
+```
+- run to create eas.json file
+
+```
+eas build --platform android --profile development
+```
+- create development build
+
+```
+eas build --platform android --profile preview
+```
+- create preview build
+
+
+### GIT CERT
+[https://www.gitquest.app/certifications/verify/?t=eyJpIjoiR1EtR0lULTIwMjYtQjhCNkJGNzEiLCJmIjoiSmVzc21hciIsImwiOiJNYXJjYWlkYSIsImMiOiJzZyIsImQiOiIyMDI2MTExMyIsInMiOiI1YTY2MDg1ZjA0MTA5N2VlIn0=]
+
+[![Launch with Expo](https://github.com/expo/examples/blob/master/.gh-assets/launch.svg?raw=true)](https://launch.expo.dev/?github=<GH_REPO_URL>)
