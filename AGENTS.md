@@ -8,7 +8,7 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
 3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
 
-## Commands
+## Commands {DO NOT REMOVE !!}
 
 Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 
@@ -42,16 +42,36 @@ Docs: https://docs.expo.dev/eas/index.md
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
 
-## Cheking Errors 
-- Test-Path "$cmake\bin\cmake.exe"
-- Test-Path "$cmake\bin\ninja.exe"
+
+## EAS Update 
+eas update --channel production --message "fix/add/modified/remove"
 
 
+
+npm ls expo @expo/cli
+
+
+
+## Cheking Errors {DO NOT REMOVE!!!}
 $cmake = "$env:LOCALAPPDATA\Android\Sdk\cmake\3.31.6"
+Test-Path "$cmake\bin\cmake.exe"
+Test-Path "$cmake\bin\ninja.exe"
+
+npm install expo-build-properties  
+
+on app.json
+
+[
+"expo-build-properties",
+{
+    "android": {
+    "cmakeVersion": "3.31.6"
+    }
+}
+]
 
 npx expo prebuild --clean
 
 Remove-Item -Recurse -Force android\.cxx, android\build, android\app\build -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force node_modules\react-native-worklets\android\.cxx -ErrorAction SilentlyContinue
-
 npx expo run:android
