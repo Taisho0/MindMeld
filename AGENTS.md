@@ -43,8 +43,9 @@ Docs: https://docs.expo.dev/eas/index.md
 
 
 
-## EAS Update 
-eas update --channel production --message "fix/add/modified/remove"
+## EAS 
+- eas build --platform android --profile development
+- eas update --channel production --message "fix/add/modified/remove"
 
 
 

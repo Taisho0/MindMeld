@@ -8,7 +8,8 @@
     "scheme": "mindmeld",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "deploymentTarget": "16.4"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,11 +19,13 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.bep00.MindMeld"
+      "package": "com.bep00.MindMeld",
+      "softwareKeyboardLayoutMode": "pan"
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "bundler": "metro"
     },
     "plugins": [
       "expo-router",
@@ -34,7 +37,7 @@
           "resizeMode": "contain",
           "enableFullScreenImage_legacy": true,
           "dark": {
-            "backgroundColor": "#121212",
+            "backgroundColor": "#0B3270",
             "enableFullScreenImage_legacy": true,
             "image": "./assets/images/splash-icon-dark.png"
           },
@@ -44,9 +47,20 @@
       [
         "expo-build-properties",
         {
-          "android": {
-            "cmakeVersion": "3.31.6"
-          }
+          "ios": { "deploymentTarget": "16.4" },
+          "android": { "cmakeVersion": "3.31.6" }
+        }
+      ],
+      "expo-image",
+      [
+        "expo-mlkit-ocr",
+        { "iosEngine": "auto" }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow MindMeld to use the microphone for study notes.",
+          "speechRecognitionPermission": "Allow MindMeld to convert your speech into study notes."
         }
       ]
     ],

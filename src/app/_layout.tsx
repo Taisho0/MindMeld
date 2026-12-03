@@ -1,7 +1,7 @@
-import Splash from "@/screens/splash";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import {useEffect, useState} from "react";
+import "../../global.css";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -33,6 +33,21 @@ export default function RootLayout() {
     return null;
   }
 
-  return <Stack />;
-  // return <Splash />;
+  return (
+    <Stack screenOptions={{ 
+      headerShown: false ,
+      contentStyle: { backgroundColor: "#FDB913" },
+    }}>
+
+      <Stack.Screen name="tab-pages"/>
+      <Stack.Screen name="import-course" 
+        options={{
+          presentation: "modal",
+        }}  
+      />
+      <Stack.Screen name="study-pack"/>
+      <Stack.Screen name="course-review"/>
+
+    </Stack>
+  );
 }

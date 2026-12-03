@@ -1,26 +1,6 @@
 
 # Welcome to MindMeld app 👋
 
-``` bash
-my-app/
-├── src/                      # 📦 All core app codebase resides here
-│   ├── app/                  # 📂 EXCLUSIVELY FOR EXPO ROUTER (File-based navigation)
-│   │   ├── (tabs)/           # 📂 Tab navigation folder group
-│   │   │   ├── index.tsx     # Home tab screen (Route: /)
-│   │   │   └── explore.tsx   # Explore tab screen (Route: /explore)
-│   │   ├── +not-found.tsx    # Fallback screen for broken/unmatched routes
-│   │   └── _layout.tsx       # Root layout file (Loads fonts, providers, global navigation)
-│   │
-│   ├── assets/               # 📂 Static assets (Fonts, local images, app splash icons)
-│   ├── components/           # 📂 Reusable UI elements shared across screens (Buttons, Cards)
-│   ├── constants/            # 📂 Style constants (Colors.ts, Theme configurations)
-│   └── hooks/                # 📂 Reusable custom React hooks (e.g., useColorScheme)
-│
-├── AGENTS.md                 # 📄 Context parameters used natively by AI dev agents
-├── app.json                  # ⚙️ Critical app configuration (App name, bundle IDs, app icons)
-├── package.json              # 📦 Scripts (start, android, ios) and package dependencies
-└── tsconfig.json             # 🛠️ TypeScript configurations and absolute path aliases (@/*)
-``` 
 
 ## Get started
 
