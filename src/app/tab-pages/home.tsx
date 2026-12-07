@@ -1,7 +1,6 @@
 import { ScrollView, Text, View, Pressable, TextInput, Image } from "react-native";
 import Icon from "@react-native-vector-icons/feather";
 import IconMaterial from "@react-native-vector-icons/material-icons";
-import IconFontSix from "@react-native-vector-icons/fontawesome6";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";

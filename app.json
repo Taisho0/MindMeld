@@ -47,8 +47,9 @@
       [
         "expo-build-properties",
         {
-          "ios": { "deploymentTarget": "16.4" },
-          "android": { "cmakeVersion": "3.31.6" }
+            "android": {
+            "cmakeVersion": "3.31.6"
+            }
         }
       ],
       "expo-image",

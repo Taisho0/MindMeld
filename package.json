@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo/ui": "~58.0.30",
+    "@expo/ui": "~58.1.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-vector-icons/feather": "^14.0.0",
     "@react-native-vector-icons/fontawesome6": "^14.0.0",
     "@react-native-vector-icons/ionicons": "^14.0.0",
     "@react-native-vector-icons/material-icons": "^14.0.0",
-    "expo": "~58.1.0",
+    "expo": "~58.1.1",
     "expo-build-properties": "^58.0.12",
     "expo-constants": "^58.0.16",
     "expo-dev-client": "~58.0.22",
@@ -22,7 +22,7 @@
     "expo-linking": "^58.0.17",
     "expo-mlkit-ocr": "^0.2.7",
     "expo-print": "~58.0.9",
-    "expo-router": "~58.0.33",
+    "expo-router": "~58.0.34",
     "expo-sharing": "~58.0.24",
     "expo-speech": "~58.0.4",
     "expo-speech-recognition": "^58.0.2",
@@ -62,11 +62,11 @@
     "clean-build": "npx expo prebuild --clean",
     "fix": "npx expo install --fix",
     "doctor": "npx expo-doctor",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
-    "web": "expo start --web",
+    "android": "npx expo run:android",
+    "ios": "npx expo run:ios",
+    "web": "npx expo start --web",
     "check-update": "npx expo install --check",
-    "lint": "expo lint"
+    "lint": "npx expo lint && npx tsc --noEmit && npx prettier --check"
   },
   "private": true
 }

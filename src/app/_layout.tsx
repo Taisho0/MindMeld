@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import {useEffect, useState} from "react";
+// @ts-ignore -- CSS side-effect imports are handled by the bundler.
 import "../../global.css";
 
 SplashScreen.preventAutoHideAsync();
