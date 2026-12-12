@@ -1,21 +1,34 @@
 import { router } from "expo-router";
 import React, { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import { createCards, extractPdfText, saveModule, type StudyModule } from "../utils/study";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  createCards,
+  extractPdfText,
+  setPendingModule,
+  type StudyModule,
+} from "../utils/study";
 import type { DocumentPickerAsset } from "expo-document-picker";
 
 function validatePdf(fileName: string, fileContent = "") {
   return {
-    valid: fileName.toLowerCase().endsWith(".pdf") && fileContent.trim().length >= 20,
-    message: fileContent.trim().length >= 20
-      ? "This PDF was extracted successfully and is ready to review."
-      : "No readable text or OCR text was found. Check that the PDF is not password protected.",
+    valid:
+      fileName.toLowerCase().endsWith(".pdf") &&
+      fileContent.trim().length >= 20,
+    message:
+      fileContent.trim().length >= 20
+        ? "This PDF was extracted successfully and is ready to review."
+        : "No readable text or OCR text was found. Check that the PDF is not password protected.",
   };
 }
 
 export default function ImportCourseScreen() {
-  const [selectedFile, setSelectedFile] = useState<DocumentPickerAsset | null>(null);
-  const [validation, setValidation] = useState<{ valid: boolean; message: string } | null>(null);
+  const [selectedFile, setSelectedFile] = useState<DocumentPickerAsset | null>(
+    null,
+  );
+  const [validation, setValidation] = useState<{
+    valid: boolean;
+    message: string;
+  } | null>(null);
   const [isExtracting, setIsExtracting] = useState(false);
 
   //! for removing the file imported
@@ -31,7 +44,8 @@ export default function ImportCourseScreen() {
     } catch {
       setValidation({
         valid: false,
-        message: "PDF import requires an installed development build. Restart the app using expo run:android or expo run:ios.",
+        message:
+          "PDF import requires an installed development build. Restart the app using expo run:android or expo run:ios.",
       });
       return;
     }
@@ -58,7 +72,8 @@ export default function ImportCourseScreen() {
       setSelectedFile(asset);
       setValidation({
         valid: false,
-        message: "This PDF could not be read. It may be password protected or use an unsupported format.",
+        message:
+          "This PDF could not be read. It may be password protected or use an unsupported format.",
       });
       return;
     }
@@ -80,8 +95,15 @@ export default function ImportCourseScreen() {
       createdAt: Date.now(),
     };
 
-    await saveModule(module);
-    router.replace({ pathname: "/study-pack" as any, params: { moduleId: module.id } });
+    try {
+      await setPendingModule(module);
+      router.push("/course-review");
+    } catch {
+      Alert.alert(
+        "Import failed",
+        "The extracted study draft could not be saved for review.",
+      );
+    }
   };
 
   return (
@@ -99,8 +121,12 @@ export default function ImportCourseScreen() {
           <Text className="text-[30px] leading-[30px] text-[#25364A]">×</Text>
         </Pressable>
 
-        <Text className="mt-2 text-[22px] font-bold text-[#24364A]">Import course module</Text>
-        <Text className="mb-4 mt-1 text-[13px] text-[#6E7F93]">Select a PDF from your device</Text>
+        <Text className="mt-2 text-[22px] font-bold text-[#24364A]">
+          Import course module
+        </Text>
+        <Text className="mb-4 mt-1 text-[13px] text-[#6E7F93]">
+          Select a PDF from your device
+        </Text>
 
         <Pressable
           className="items-center justify-center rounded-2xl border-2 border-dashed border-[#B8C6D3] bg-white/20 py-8"
@@ -121,27 +147,38 @@ export default function ImportCourseScreen() {
         {selectedFile && (
           <View className="mt-3.5 rounded-xl bg-[#E9F0F5] p-3">
             <View className="flex-row items-center justify-between">
-              <Text className="text-[11px] font-bold uppercase tracking-[0.8px] text-[#5C7288]">Selected file</Text>
+              <Text className="text-[11px] font-bold uppercase tracking-[0.8px] text-[#5C7288]">
+                Selected file
+              </Text>
               <Pressable
                 accessibilityLabel="Remove selected file"
                 onPress={clearSelectedFile}
                 className="size-[26px] items-center justify-center rounded-full bg-[#DDE6ED]"
               >
-                <Text className="text-[22px] font-bold leading-[22px] text-[#24364A]">×</Text>
+                <Text className="text-[22px] font-bold leading-[22px] text-[#24364A]">
+                  ×
+                </Text>
               </Pressable>
             </View>
-            <Text className="mt-1.5 text-[15px] font-semibold text-[#24364A]">{selectedFile.name}</Text>
+            <Text className="mt-1.5 text-[15px] font-semibold text-[#24364A]">
+              {selectedFile.name}
+            </Text>
           </View>
         )}
 
         {validation && (
-          <View className={`mt-3.5 rounded-xl border px-3.5 py-3 ${validation.valid ? "border-[#BCE4C8] bg-[#EAF7EE]" : "border-[#F2C8A8] bg-[#FEF1E8]"}`}>
-            <Text className="text-[13px] leading-5 text-[#24364A]">{validation.message}</Text>
+          <View
+            className={`mt-3.5 rounded-xl border px-3.5 py-3 ${validation.valid ? "border-[#BCE4C8] bg-[#EAF7EE]" : "border-[#F2C8A8] bg-[#FEF1E8]"}`}
+          >
+            <Text className="text-[13px] leading-5 text-[#24364A]">
+              {validation.message}
+            </Text>
           </View>
         )}
 
         <Text className="mt-5 text-[13px] text-[#6080A2]">
-          ✦ Extraction happens offline. Text and image-based PDFs are converted into study cards on this device.
+          ✦ Extraction happens offline. Text and image-based PDFs are converted
+          into study cards on this device.
         </Text>
       </ScrollView>
     </View>

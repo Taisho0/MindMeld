@@ -47,15 +47,17 @@
       [
         "expo-build-properties",
         {
-            "android": {
+          "android": {
             "cmakeVersion": "3.31.6"
-            }
+          }
         }
       ],
       "expo-image",
       [
         "expo-mlkit-ocr",
-        { "iosEngine": "auto" }
+        {
+          "iosEngine": "auto"
+        }
       ],
       [
         "expo-speech-recognition",
@@ -63,7 +65,9 @@
           "microphonePermission": "Allow MindMeld to use the microphone for study notes.",
           "speechRecognitionPermission": "Allow MindMeld to convert your speech into study notes."
         }
-      ]
+      ],
+      "expo-sqlite",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

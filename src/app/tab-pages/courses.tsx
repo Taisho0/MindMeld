@@ -1,8 +1,20 @@
 import React, { useCallback, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
-import { getModules, type StudyModule } from "../../utils/study";
+import {
+  deleteModule,
+  getModules,
+  setPendingModule,
+  type StudyModule,
+} from "../../utils/study";
 
 export default function CoursesScreen() {
   const [modules, setModules] = useState<StudyModule[]>([]);
@@ -10,13 +22,67 @@ export default function CoursesScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      getModules().then(setModules);
-    }, [])
+      getModules()
+        .then(setModules)
+        .catch(() =>
+          Alert.alert(
+            "Courses unavailable",
+            "Saved study modules could not be loaded.",
+          ),
+        );
+    }, []),
   );
 
   const filtered = modules.filter((item) =>
-    item.title.toLowerCase().includes(query.toLowerCase())
+    item.title.toLowerCase().includes(query.toLowerCase()),
   );
+
+  const confirmDelete = (module: StudyModule) => {
+    Alert.alert(
+      "Delete study module?",
+      `“${module.title}” and its study history will be removed from this device.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteModule(module.id);
+              setModules((current) =>
+                current.filter((item) => item.id !== module.id),
+              );
+            } catch {
+              Alert.alert(
+                "Delete failed",
+                "The study module could not be removed.",
+              );
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const createManualDeck = async () => {
+    const now = Date.now();
+    try {
+      await setPendingModule({
+        id: `manual-${now}-${Math.random().toString(36).slice(2)}`,
+        title: "New study module",
+        fileName: "Manual deck",
+        extractedText: "",
+        cards: [],
+        createdAt: now,
+      });
+      router.push("/course-review");
+    } catch {
+      Alert.alert(
+        "Could not create deck",
+        "A new study module draft could not be saved.",
+      );
+    }
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-[#EEF3F6]">
@@ -48,6 +114,16 @@ export default function CoursesScreen() {
             className="flex-1 text-[15px] text-[#24364A]"
           />
         </View>
+        <Pressable
+          onPress={() => {
+            void createManualDeck();
+          }}
+          className="mb-4 self-start rounded-xl border border-[#C7D3DD] bg-white px-4 py-2.5"
+        >
+          <Text className="font-bold text-[#0B3270]">
+            ＋ Create deck manually
+          </Text>
+        </Pressable>
 
         {filtered.length === 0 ? (
           <View className="mt-10 items-center rounded-2xl border border-dashed border-[#C0CED8] bg-white px-6 py-10">
@@ -90,7 +166,34 @@ export default function CoursesScreen() {
                   {module.cards.length} study cards • Offline
                 </Text>
               </View>
-              <Text className="ml-2 text-[30px] text-[#42596D]">›</Text>
+              <View className="ml-2 items-end">
+                <Text className="text-[30px] leading-8 text-[#42596D]">›</Text>
+                <View className="flex-row gap-3">
+                  <Pressable
+                    onPress={(event) => {
+                      event.stopPropagation();
+                      router.push({
+                        pathname: "/course-review",
+                        params: { moduleId: module.id },
+                      });
+                    }}
+                  >
+                    <Text className="text-xs font-bold text-[#0B3270]">
+                      Edit
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={(event) => {
+                      event.stopPropagation();
+                      confirmDelete(module);
+                    }}
+                  >
+                    <Text className="text-xs font-bold text-[#B94A48]">
+                      Delete
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
             </Pressable>
           ))
         )}
