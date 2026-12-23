@@ -67,13 +67,16 @@ export default function ImportCourseScreen() {
     let pdfText = "";
     try {
       pdfText = await extractPdfText(asset.uri);
-    } catch {
+    } catch (error) {
       setIsExtracting(false);
       setSelectedFile(asset);
       setValidation({
         valid: false,
-        message:
-          "This PDF could not be read. It may be password protected or use an unsupported format.",
+        message: `This PDF could not be read. ${
+          error instanceof Error
+            ? error.message
+            : "Check that it is not password protected or damaged."
+        }`,
       });
       return;
     }
@@ -97,7 +100,7 @@ export default function ImportCourseScreen() {
 
     try {
       await setPendingModule(module);
-      router.push("/course-review");
+      router.replace("/course-review");
     } catch {
       Alert.alert(
         "Import failed",
@@ -177,7 +180,7 @@ export default function ImportCourseScreen() {
         )}
 
         <Text className="mt-5 text-[13px] text-[#6080A2]">
-          ✦ Extraction happens offline. Text and image-based PDFs are converted
+          ✦ Extracted Text and image-based PDFs are converted
           into study cards on this device.
         </Text>
       </ScrollView>

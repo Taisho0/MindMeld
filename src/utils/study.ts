@@ -1,7 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system/legacy";
 import * as SQLite from "expo-sqlite";
-/* eslint-disable @typescript-eslint/no-require-imports */
+import {
+  recognizeText,
+  type TextRecognitionOptions,
+} from "@dariyd/react-native-text-recognition";
 
 export type StudyCard = {
   id: string;
@@ -787,24 +790,29 @@ export async function exportBackup(): Promise<string> {
 }
 
 export async function extractPdfText(uri: string): Promise<string> {
-  const converter = require("react-native-pdf-to-image") as {
-    convert: (source: string) => Promise<{ outputFiles?: string[] }>;
+  const scannedPdfOptions: TextRecognitionOptions = {
+    pdfDpi: 500,
+    recognitionLevel: "line",
+    preprocessImages: true,
   };
-  const ocrModule = require("expo-mlkit-ocr") as {
-    recognizeText: (imageUri: string) => Promise<{ text: string }>;
-    isSupported: () => boolean;
-  };
-  if (!ocrModule.isSupported()) {
-    throw new Error(
-      "On-device PDF text recognition is not supported on this device.",
-    );
+  let lastError: unknown;
+
+  for (const options of [undefined, scannedPdfOptions]) {
+    try {
+      const result = await recognizeText(uri, options);
+      const text = result.fullText?.trim() ?? "";
+      if (result.success && text.length >= 20) {
+        return text.replace(/\s+/g, " ");
+      }
+      lastError = new Error(
+        result.errorMessage || "No readable text was recognized.",
+      );
+    } catch (error) {
+      lastError = error;
+    }
   }
 
-  const rendered = await converter.convert(uri);
-  let ocrText = "";
-  for (const imageUri of rendered.outputFiles || []) {
-    const result = await ocrModule.recognizeText(imageUri);
-    ocrText += ` ${result.text}`;
-  }
-  return ocrText.replace(/\s+/g, " ").trim();
+  const reason =
+    lastError instanceof Error ? lastError.message : String(lastError);
+  throw new Error(`Text recognition failed. ${reason}`);
 }

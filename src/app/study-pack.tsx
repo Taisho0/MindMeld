@@ -7,9 +7,11 @@ import React, {
 } from "react";
 import {
   Alert,
+  Animated,
   AppState,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   View,
 } from "react-native";
@@ -74,6 +76,42 @@ function getQuizOptions(question: StudyCard, cards: StudyCard[]): string[] {
   return fisherYatesShuffle(options);
 }
 
+function FlashcardContent({ label, text }: { label: string; text: string }) {
+  return (
+    <>
+      <Text className="mb-5 text-xs font-bold tracking-widest text-[#75879A]">
+        {label}
+      </Text>
+      <Text className="text-center text-2xl font-extrabold text-[#24364A]">
+        {text}
+      </Text>
+      <Text className="mt-8 text-sm text-[#75879A]">Tap to flip</Text>
+    </>
+  );
+}
+
+const flashcardStyles = StyleSheet.create({
+  surface: {
+    minHeight: 280,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#D7E1E8",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 24,
+    paddingVertical: 40,
+  },
+  face: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backfaceVisibility: "hidden",
+  },
+});
+
 export default function StudyPackScreen() {
   usePreventScreenCapture();
   const { moduleId } = useLocalSearchParams<{ moduleId?: string }>();
@@ -82,6 +120,8 @@ export default function StudyPackScreen() {
   const [mode, setMode] = useState<StudyMode>("Flashcards");
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [flipRotation] = useState(() => new Animated.Value(0));
+  const isFlipAnimating = useRef(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(60);
   const [sessionStartedAt, setSessionStartedAt] = useState<number | null>(null);
@@ -94,6 +134,34 @@ export default function StudyPackScreen() {
   const appState = useRef(AppState.currentState);
   const finishedSessions = useRef(new Set<string>());
   const activeModuleId = module?.id;
+  const frontFlipStyle = useMemo(
+    () => ({
+      transform: [
+        { perspective: 1000 },
+        {
+          rotateY: flipRotation.interpolate({
+            inputRange: [0, 180],
+            outputRange: ["0deg", "180deg"],
+          }),
+        },
+      ],
+    }),
+    [flipRotation],
+  );
+  const backFlipStyle = useMemo(
+    () => ({
+      transform: [
+        { perspective: 1000 },
+        {
+          rotateY: flipRotation.interpolate({
+            inputRange: [0, 180],
+            outputRange: ["180deg", "360deg"],
+          }),
+        },
+      ],
+    }),
+    [flipRotation],
+  );
   const timerEndsAt =
     sessionStartedAt === null ? null : sessionStartedAt + 60_000;
 
@@ -239,6 +307,28 @@ export default function StudyPackScreen() {
     finishedSessions.current.add(sessionId);
   }, [sessionId]);
 
+  const flipCard = () => {
+    if (isFlipAnimating.current) return;
+    isFlipAnimating.current = true;
+    const nextFlipped = !flipped;
+
+    Animated.timing(flipRotation, {
+      toValue: nextFlipped ? 180 : 0,
+      duration: 360,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) setFlipped(nextFlipped);
+      isFlipAnimating.current = false;
+    });
+  };
+
+  const resetFlip = () => {
+    flipRotation.stopAnimation();
+    flipRotation.setValue(0);
+    isFlipAnimating.current = false;
+    setFlipped(false);
+  };
+
   const rateCard = async (quality: number) => {
     if (!module || !card || !sessionId) return;
     try {
@@ -255,7 +345,7 @@ export default function StudyPackScreen() {
       setQuestionOrder(
         fisherYatesShuffle(dueCards.length ? dueCards : nextCards),
       );
-      setFlipped(false);
+      resetFlip();
       setIndex((value) => (value + 1) % studyQueue.length);
     } catch (error) {
       Alert.alert(
@@ -283,7 +373,7 @@ export default function StudyPackScreen() {
     setMode(nextMode);
     setIndex(0);
     setQuestionOrder(fisherYatesShuffle(studyQueue));
-    setFlipped(false);
+    resetFlip();
     setSelected(null);
     setSeconds(60);
     setSequence([]);
@@ -512,16 +602,45 @@ export default function StudyPackScreen() {
                 : "No cards due — previewing the full deck"}
             </Text>
             <Pressable
-              onPress={() => setFlipped((value) => !value)}
-              className="min-h-[280px] items-center justify-center rounded-[24px] border border-[#D7E1E8] bg-white px-6 py-10"
+              onPress={flipCard}
+              accessibilityRole="button"
+              accessibilityLabel={flipped ? "Definition" : "Term"}
+              accessibilityHint={
+                flipped ? "Tap to show the term" : "Tap to show the definition"
+              }
             >
-              <Text className="mb-5 text-xs font-bold tracking-widest text-[#75879A]">
-                {flipped ? "DEFINITION" : "TERM"}
-              </Text>
-              <Text className="text-center text-2xl font-extrabold text-[#24364A]">
-                {flipped ? card.definition : card.term}
-              </Text>
-              <Text className="mt-8 text-sm text-[#75879A]">Tap to flip</Text>
+              <View style={{ minHeight: 280, position: "relative" }}>
+                <View
+                  pointerEvents="none"
+                  style={[flashcardStyles.surface, { opacity: 0 }]}
+                >
+                  <FlashcardContent
+                    label={flipped ? "DEFINITION" : "TERM"}
+                    text={flipped ? card.definition : card.term}
+                  />
+                </View>
+                <Animated.View
+                  style={[
+                    flashcardStyles.surface,
+                    flashcardStyles.face,
+                    frontFlipStyle,
+                  ]}
+                >
+                  <FlashcardContent label="TERM" text={card.term} />
+                </Animated.View>
+                <Animated.View
+                  style={[
+                    flashcardStyles.surface,
+                    flashcardStyles.face,
+                    backFlipStyle,
+                  ]}
+                >
+                  <FlashcardContent
+                    label="DEFINITION"
+                    text={card.definition}
+                  />
+                </Animated.View>
+              </View>
             </Pressable>
             {flipped && (
               <View>
